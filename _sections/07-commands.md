@@ -45,6 +45,13 @@ $ antidote install zsh-users/zsh-history-substring-search ${ZDOTDIR:-$HOME}/mypl
 Bundle 'zsh-users/zsh-history-substring-search' added to '$HOME/.zsh/myplugins.conf'.
 ```
 
+Annotations have flags too: `-k/--kind`, `-p/--path`, `-a/--autoload`,
+`-c/--conditional`, `-b/--branch`, `-t/--tag`, `--pin`, `--pre`, and `--post`.
+
+```console
+$ antidote install -t '^0.7' zsh-users/zsh-autosuggestions
+```
+
 Don't forget to reload zsh afterwards to load the plugin you just added!
 
 ## List
@@ -91,6 +98,29 @@ the `$ZSH` environment variable:
 ```zsh
 $ ZSH=$(antidote path ohmyzsh/ohmyzsh)
 ```
+
+## Pin
+
+`antidote pin` writes `pin:` annotations for you. Each bundle is pinned at the commit it
+has checked out, missing bundles are cloned first, and the result is printed:
+
+```console
+$ antidote pin | diff -u ~/.zsh_plugins.txt -
+```
+
+Use `-i` to rewrite your plugins file in place. A timestamped `.bak` is kept beside it.
+
+```zsh
+antidote pin -i                     # pin every bundle at its current commit
+antidote pin -i --as-of 2026-07-01  # roll every bundle back to a known-good day
+antidote pin -i --remove            # remove all pins
+```
+
+- A bundle that already has a pin keeps it, unless you pass `--force`.
+- A `tag:` line becomes a `pin:` of the commit its tag names.
+- `--as-of` takes any date git understands (eg: `2026-07-01`, `"3 weeks ago"`).
+- Pinned bundles are skipped by `antidote update`, so `antidote pin` also fetches their
+  full history, unless the `shallow` zstyle holds them shallow.
 
 ## Purge
 

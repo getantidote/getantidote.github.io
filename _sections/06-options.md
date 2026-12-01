@@ -131,13 +131,42 @@ source "$HOME/.cache/antidote/github.com/ohmyzsh/ohmyzsh/plugins/magic-enter/mag
 
 ## Pin
 
-Use `pin:<SHA>` to lock a bundle to a specific commit SHA. Pinned bundles are
-skipped by `antidote update`, which helps keep plugin versions reproducible.
+Use `pin:<SHA>` to lock a bundle to a specific commit. Pinned bundles are skipped by
+`antidote update`, which helps keep plugin versions reproducible.
+
+The SHA can be full (40 characters, or 64 for a repo using SHA-256) or abbreviated to
+at least 7. A full SHA is the stronger lock: anyone who can push to the repo can make a
+commit with the same short prefix. `pin:` only takes commit SHAs; use `tag:` for tags
+and `branch:` for branches.
 
 Example:
 
 ```console
 $ antidote bundle zsh-users/zsh-autosuggestions pin:85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
+$ antidote bundle zsh-users/zsh-autosuggestions pin:85919cd
+```
+
+To write pins for you, see [antidote pin](commands#pin).
+
+## Tag
+
+Use `tag:` to check out a tag instead of the default branch.
+
+- `tag:v1.2.3` stays on that tag. `antidote update` skips it.
+- `tag:*` follows the newest release. `antidote update` moves it forward.
+- `tag:^1` follows the newest 1.x release. `^1.2` also sets a minimum, and `^0.2`
+  means 0.2.x.
+
+Ranges only consider version-number tags (`v1.2.3`, `1.2`), compare them numerically,
+and skip pre-releases like `v2.0.0-rc1`. Bundling fails if no tag matches. `tag:` can't
+be combined with `pin:` or `branch:`.
+
+Example:
+
+```console
+$ antidote bundle zsh-users/zsh-autosuggestions tag:v0.7.1  # stay on v0.7.1
+$ antidote bundle zsh-users/zsh-autosuggestions tag:*       # follow the newest release
+$ antidote bundle zsh-users/zsh-autosuggestions tag:^0.7    # follow 0.7.x releases
 ```
 
 ## Conditional
@@ -193,6 +222,72 @@ Example:
 ```console
 $ antidote bundle owner/repo kind:zsh autoload:functions
 ```
+
+## Directives
+
+A line can also start with a directive. It isn't a bundle itself, and it affects the
+lines that follow it.
+
+### using:
+
+`using:` lets you write plugins from a monorepo or a local directory as bare names.
+Annotations on the directive carry over to those names, and anything a name sets for
+itself wins. Only one `using:` is active at a time, so a new one replaces the last.
+
+```text
+# .zsh_plugins.txt
+using:ohmyzsh/ohmyzsh path:plugins
+git
+magic-enter
+
+using:$ZDOTDIR/plugins
+myplugin
+```
+
+With a repo, `path:` becomes the prefix each bare name hangs off. With a local
+directory, names are resolved under that directory.
+
+### preset:
+
+A repo is only cloned once, so `pin:`, `tag:`, and `branch:` have to agree everywhere
+you use it. `preset:` sets annotations every later use of a bundle falls back on, so you
+only write them once. Nothing gets cloned for the preset line itself.
+
+```text
+# .zsh_plugins.txt
+preset:ohmyzsh/ohmyzsh pin:4f8a1c2b9e7d3a6f5c0b8e2d7a9f4c1b6e3d8a52
+
+ohmyzsh/ohmyzsh path:lib
+ohmyzsh/ohmyzsh path:plugins/git
+```
+
+Anything on the line itself wins over a preset, and so does anything from a `using:`.
+On a `preset:` line, `path:` is a default path, while on a `using:` line it is a prefix
+for bare names.
+
+## Cloning and Updating
+
+Bundles are cloned shallow so the first run is fast, then deepened by a background fetch
+that nothing waits on. To hold a bundle at its shallow clone and skip that fetch:
+
+```zsh
+zstyle ':antidote:bundle:*' shallow yes        # every bundle
+zstyle ':antidote:bundle:foo/bar' shallow yes  # just one
+```
+
+To keep bundles a number of days behind upstream, giving a bad push time to be noticed
+before it reaches your shell, use `min-age`:
+
+```zsh
+zstyle ':antidote:bundle:*' min-age 7
+zstyle ':antidote:bundle:foo/bar' min-age 30
+zstyle ':antidote:bundle:foo/baz' min-age 0  # always take the latest commit
+```
+
+Cloning and updating stop at the newest commit that has been upstream at least that many
+days. A plugin with no commit that old is still installed at its latest commit. Pinned
+bundles ignore `min-age`. Commit dates are set by whoever makes the commit, so treat this
+as a cushion, not a supply chain guarantee; use `pin:` when you need a fixed commit.
 
 ## Bundle Directory Naming
 

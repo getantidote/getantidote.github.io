@@ -4,6 +4,8 @@ layout: page
 permalink: /install
 ---
 
+antidote requires zsh 5.4.2+ and git 2.29+. For older git, use antidote 2.3.
+
 ## Install with git
 
 You can install the latest release of antidote by cloning it with `git`:
