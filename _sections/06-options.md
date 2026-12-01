@@ -49,8 +49,8 @@ for prompts that support `promptinit`.
 Example:
 
 ```console
-$ antidote bundle sindresorhus/pure kind:fpath
-fpath+=( "$HOME/.cache/antidote/github.com/sindresorhus/pure" )
+$ antidote bundle zsh-users/zsh-completions kind:fpath path:src
+fpath+=( "$HOME/.cache/antidote/github.com/zsh-users/zsh-completions/src" )
 ```
 
 ### kind:clone

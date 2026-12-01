@@ -62,7 +62,7 @@ antidote bundle <<EOBUNDLES
 EOBUNDLES
 
 # Themes are treated just like any other plugin
-antidote bundle sindresorhus/pure
+antidote bundle romkatv/powerlevel10k
 
 # OR - perhaps you prefer oh-my-zsh themes
 # (be sure to bundle omz's 'lib' directory first if you haven't already)

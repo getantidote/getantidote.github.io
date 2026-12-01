@@ -28,6 +28,7 @@ For information about enabling Zsh completion features when using antidote, see 
 
 Migrating from antibody? [see here](migrating-from-antibody).
 Migrating from antigen? [see here](migrating-from-antigen).
+Migrating from zinit? [see here](migrating-from-zinit).
 
 ## Troubleshooting
 
